@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>2027 吉隆坡佛堂【供花果功德】- 报名表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74',
+                            400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c',
+                            800: '#9a3412', 900: '#7c2d12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #fff9ef 0%, #fff2e0 100%);
+        }
+
+        .form-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            border-left: 6px solid #f97316;
+        }
+
+        .benefit-card {
+            border-radius: 1rem;
+            padding: 1rem 1.1rem;
+            height: 100%;
+        }
+
+        .benefit-flower {
+            background: linear-gradient(115deg, #fff1f4 0%, #ffe0e8 100%);
+            border: 1px solid #fbcfe0;
+        }
+
+        .benefit-fruit {
+            background: linear-gradient(115deg, #fff4e6 0%, #ffe9d4 100%);
+            border: 1px solid #fed7aa;
+        }
+
+        label.required::after {
+            content: ' *';
+            color: #ea580c;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.7rem;
+            margin-top: 0.25rem;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        input.invalid-field {
+            border-color: #dc2626 !important;
+            background-color: #fff5f5;
+        }
+
+        .qty-btn {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 9999px;
+            border: 1.5px solid #ea580c;
+            background: white;
+            color: #ea580c;
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            background: #fff7ed;
+        }
+
+        .qty-btn:focus-visible {
+            outline: 2px solid #ea580c;
+            outline-offset: 2px;
+        }
+
+        .max-reached-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.78rem;
+            color: #856404;
+            display: none;
+            margin-top: 0.75rem;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .max-reached-warning.show {
+            display: flex;
+        }
+
+        #confirmModal,
+        #successModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        #confirmModal.show,
+        #successModal.show {
+            display: flex;
+        }
+
+        /* ── LOADING OVERLAY (blocks the page while submitting) ── */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid #fed7aa;
+            border-top-color: #ea580c;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .spinner {
+                animation-duration: 2s;
+            }
+        }
+
+        .loading-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #7c2d12;
+        }
+
+        .loading-subtext {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        #printReceipt {
+            display: none;
+            padding: 40px;
+            font-family: "Arial", "Noto Sans SC", sans-serif;
+            color: #000;
+        }
+
+        .receipt-container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .receipt-header {
+            text-align: center;
+        }
+
+        .receipt-header h1 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .receipt-header h2 {
+            font-size: 14px;
+            margin-top: 5px;
+            font-weight: normal;
+        }
+
+        .receipt-section {
+            margin: 20px 0;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .receipt-total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media print {
+            body>div {
+                display: none !important;
+            }
+
+            #confirmModal,
+            #successModal,
+            #loadingOverlay {
+                display: none !important;
+            }
+
+            #printReceipt {
+                display: block !important;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+            }
+
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                background: white !important;
+            }
+
+            @page {
+                margin: 10mm;
+                size: A4;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+
+    <!-- ===== LOADING OVERLAY ===== -->
+    <div class="loading-overlay" id="loadingOverlay" role="alert" aria-live="assertive">
+        <div class="spinner"></div>
+        <div class="loading-text">正在提交，请稍候…</div>
+        <div class="loading-subtext">请勿关闭或刷新此页面<br>Submitting, please do not close or refresh this page</div>
+    </div>
+
+    <!-- ===== CONFIRM MODAL ===== -->
+    <div id="confirmModal">
+        <div
+            style="background:white;border-radius:1rem;max-width:420px;width:100%;padding:2rem;box-shadow:0 20px 60px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
+            <div style="text-align:center;margin-bottom:1.25rem;">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem;">🙏</div>
+                <h3 style="font-size:1.2rem;font-weight:700;color:#1f2937;margin:0 0 0.25rem 0;">请确认您的报名资料</h3>
+                <p style="font-size:0.8rem;color:#6b7280;margin:0;">Please confirm your details</p>
+            </div>
+            <div id="confirmDetails"
+                style="background:#fff7ed;border-radius:0.75rem;padding:1rem;margin-bottom:1.25rem;font-size:0.875rem;">
+            </div>
+            <div style="display:flex;gap:0.75rem;">
+                <button onclick="closeConfirm()"
+                    style="flex:1;padding:0.75rem;border:1.5px solid #d1d5db;border-radius:0.5rem;background:white;color:#374151;font-size:0.9rem;font-weight:600;cursor:pointer;">←
+                    返回修改</button>
+                <button onclick="proceedSubmit()"
+                    style="flex:1;padding:0.75rem;border:none;border-radius:0.5rem;background:#ea580c;color:white;font-size:0.9rem;font-weight:700;cursor:pointer;">确认提交
+                    ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SUCCESS MODAL ===== -->
+    <div id="successModal">
+        <div
+            style="background:white;border-radius:1rem;max-width:460px;width:100%;padding:2rem;box-shadow:0 20px 60px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
+            <div style="text-align:center;margin-bottom:1.25rem;">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem;">✅</div>
+                <h3 style="font-size:1.4rem;font-weight:700;color:#15803d;margin:0 0 0.25rem 0;">提交成功！</h3>
+                <p style="font-size:0.85rem;color:#6b7280;margin:0;">感恩您的供花果功德，功德无量</p>
+            </div>
+            <div
+                style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:0.75rem;padding:1rem;margin-bottom:1rem;">
+                <span style="font-size:0.75rem;color:#6b7280;font-weight:600;letter-spacing:1px;">报名编号</span>
+                <p id="modalReceiptId"
+                    style="font-size:1.1rem;font-weight:700;color:#15803d;letter-spacing:2px;margin:0.25rem 0 0.75rem 0;">
+                </p>
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #bbf7d0;padding-top:0.75rem;">
+                    <span style="font-size:0.85rem;color:#374151;font-weight:600;">总计金额</span>
+                    <span id="modalAmount" style="font-size:1.3rem;font-weight:700;color:#ea580c;"></span>
+                </div>
+            </div>
+            <div style="margin-bottom:0.5rem;">
+                <p
+                    style="font-size:0.75rem;font-weight:700;color:#6b7280;letter-spacing:1px;margin:0 0 0.5rem 0;border-left:3px solid #ea580c;padding-left:0.5rem;">
+                    功德主名单</p>
+                <div id="modalBreakdown" style="font-size:0.875rem;"></div>
+            </div>
+            <p id="modalDateTime" style="font-size:0.75rem;color:#9ca3af;text-align:center;margin:0.75rem 0;"></p>
+            <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+                <button onclick="printOfficialReceipt(currentReceiptData)"
+                    style="flex:1;padding:0.75rem;border:1.5px solid #ea580c;border-radius:0.5rem;background:white;color:#ea580c;font-size:0.875rem;font-weight:700;cursor:pointer;">🖨️
+                    下载收据</button>
+                <button onclick="closeModalAndReset()"
+                    style="flex:1;padding:0.75rem;border:none;border-radius:0.5rem;background:#15803d;color:white;font-size:0.875rem;font-weight:700;cursor:pointer;">关闭
+                    &amp; 重新填写</button>
+            </div>
+            <p style="font-size:0.7rem;color:#9ca3af;text-align:center;margin-top:0.75rem;">确认邮件已发送至您的电邮地址</p>
+        </div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="max-w-3xl w-full">
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center bg-amber-100 rounded-full px-4 py-1 mb-2">
+                <span class="text-amber-800 text-sm font-semibold">💐 2027 全年供养 · 花果庄严 🍎</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-primary-700 tracking-tight">2027 吉隆坡佛堂<br
+                    class="md:hidden">【供花果功德】</h1>
+            <p class="mt-2 text-gray-700 text-sm md:text-base">2027 全年每逢农历初一、十五供花果功德，现开始接受报名</p>
+            <div class="bg-primary-50 p-4 rounded-md mt-4 text-center">
+                <p class="text-sm text-gray-700">灵鹫山马来西亚佛学会</p>
+                <p class="text-sm text-gray-700">11, Jalan PJU 8/5F, Bandar Damansara Perdana, 47820 Petaling Jaya,
+                    Selangor, Malaysia</p>
+                <p class="text-sm text-gray-700 mt-2">📱 询问窗口 (Contact): 016-2768093</p>
+            </div>
+        </div>
+
+        <!-- Benefits -->
+        <div class="form-section">
+            <h2 class="text-xl font-bold text-primary-800 mb-3">供花果功德利益</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="benefit-card benefit-flower">
+                    <p class="font-bold text-pink-800 mb-1">💐 供花功德利益</p>
+                    <p class="text-sm text-gray-700 leading-relaxed">相好庄严，清净无忧，人缘极佳，见者欢喜，身常香洁，欢喜真理。</p>
+                </div>
+                <div class="benefit-card benefit-fruit">
+                    <p class="font-bold text-primary-800 mb-1">🍎 供果功德利益</p>
+                    <p class="text-sm text-gray-700 leading-relaxed">远离瘟疫，不受灾害；享受快乐，早证佛果。</p>
+                </div>
+            </div>
+            <p class="text-sm text-gray-700 mt-4">🧧 2027年2月6日（年初一）上斋条。欢迎踊跃报名 🙏🏻</p>
+        </div>
+
+        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-md flex items-center gap-2 mb-6">
+            <i class="fas fa-calendar-alt text-red-600"></i>
+            <span class="text-red-700 font-medium">⏰ 截止报名: 31/1/2027 (请尽早登记)</span>
+        </div>
+
+        <form id="donationForm" class="space-y-6" novalidate>
+            <!-- Contact -->
+            <div class="form-section">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">📋 联系方式</h2>
+                <div class="mb-4">
+                    <label for="name" class="block text-sm font-medium text-gray-700 required">联络人姓名</label>
+                    <p class="text-xs text-gray-500 mb-1">请填写中文全名（简体）</p>
+                    <input type="text" id="name" name="name" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                    <div id="nameError" class="error-message hidden"></div>
+                </div>
+                <div class="mb-4">
+                    <label for="phone" class="block text-sm font-medium text-gray-700 required">联络电话</label>
+                    <p class="text-xs text-gray-500 mb-1">请填写有效联络电话（无需空格或"-")</p>
+                    <input type="tel" id="phone" name="phone" required minlength="10" maxlength="13"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                        placeholder="例如：0123456789" oninput="formatPhoneNumber(this)">
+                    <div id="phoneError" class="error-message hidden"></div>
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium text-gray-700 required">电邮地址</label>
+                    <input type="email" id="email" name="email" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                    <div id="emailError" class="error-message hidden"></div>
+                </div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="form-section">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 required">功德项目</h2>
+                <div class="bg-primary-50 p-4 rounded-lg mb-4 flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <span class="font-bold text-primary-800 text-lg">💐🍎 供花果（全年）</span>
+                        <p class="text-sm text-gray-600">个人一份 · 只限阳上功德主报名</p>
+                    </div>
+                    <div class="text-2xl font-bold text-primary-600">RM50 / 年</div>
+                </div>
+
+                <p class="text-sm font-medium text-gray-700 mb-2">报名人数（一人一份，最多 10 位）</p>
+                <div class="flex items-center gap-4">
+                    <button type="button" class="qty-btn" id="qtyMinus" aria-label="减少一位">−</button>
+                    <span id="qtyDisplay" class="text-3xl font-bold text-primary-700 w-10 text-center"
+                        aria-live="polite">1</span>
+                    <button type="button" class="qty-btn" id="qtyPlus" aria-label="增加一位">+</button>
+                    <span class="text-sm text-gray-600">位功德主</span>
+                </div>
+                <div id="maxWarning" class="max-reached-warning">
+                    <i class="fas fa-exclamation-triangle" style="flex-shrink:0;"></i>
+                    <span>每次报名最多 <strong>10 位</strong>功德主。如需更多，请另行提交新表单。<br>
+                        <span style="font-size:0.72rem;color:#a07030;">(Max 10 names per submission. Please submit a new
+                            form for more.)</span></span>
+                </div>
+            </div>
+
+            <!-- Sponsor names -->
+            <div class="form-section">
+                <h2 class="text-xl font-semibold text-gray-700 mb-1">功德主姓名</h2>
+                <p class="text-xs text-gray-500 mb-3">每位功德主一栏，请填写阳上功德主的中文姓名。</p>
+                <div id="sponsorInputsContainer" class="space-y-4"></div>
+            </div>
+
+            <!-- Bank details -->
+            <div class="form-section">
+                <h2 class="text-xl font-semibold text-gray-800 mb-3"><i
+                        class="fas fa-university text-primary-500 mr-2"></i>汇款资料</h2>
+                <div class="bg-gray-50 rounded-xl p-5 border border-amber-200">
+                    <div class="space-y-2 font-mono text-gray-800">
+                        <p class="font-bold">HONG LEONG BANK</p>
+                        <p class="text-lg tracking-wider">户口号码：<span
+                                class="font-bold text-primary-700">19400036297</span></p>
+                        <p class="break-words">户口名称：<span class="font-medium">Persatuan Penganut Agama Buddha Ling Jiou
+                                San Malaysia</span></p>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-500 bg-amber-50 p-2 rounded">※ 请转账后保留单据，并于此表单上传汇款凭证。</div>
+                </div>
+            </div>
+
+            <!-- Total & receipt upload -->
+            <div class="form-section">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">💰 总计与汇款单子</h2>
+                <div class="mb-2 flex justify-between items-center bg-amber-50 p-3 rounded-xl">
+                    <span class="font-medium">总计 (Total)</span>
+                    <span id="totalAmount" class="text-2xl font-bold text-primary-600">RM 50.00</span>
+                </div>
+                <div id="totalBreakdown" class="text-sm text-gray-600 mt-1 mb-3"></div>
+                <div class="mb-4">
+                    <label for="receipt" class="block text-sm font-medium text-gray-700 required">请上传您的汇款单子</label>
+                    <input type="file" id="receipt" name="receipt" accept="image/*,application/pdf" required
+                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100">
+                    <div id="receiptError" class="error-message hidden"></div>
+                </div>
+            </div>
+
+            <button type="submit" id="submitButton"
+                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200">
+                提交 (Submit)
+            </button>
+            <div class="mt-2 text-center text-xs text-gray-500">
+                <p>按一次 Submit 即可，并耐心等待，请勿重复 Submit</p>
+                <p>Please click Submit only once and wait patiently, do not resubmit</p>
+            </div>
+            <div id="messageArea" class="mt-4 p-3 rounded-md text-sm text-center hidden" role="alert"></div>
+        </form>
+    </div>
+
+    <!-- PRINT RECEIPT -->
+    <div id="printReceipt" style="display:none;">
+        <div class="receipt-container">
+            <div class="receipt-header">
+                <img src="https://donate.093.org.tw/images/icon/093_logo.png"
+                    alt="Ling Jiou Mountain Buddhist Society Logo"
+                    style="height: 60px; width: auto; margin-bottom: 10px; display: inline-block;">
+                <h1>2027 吉隆坡佛堂 · 供花果功德</h1>
+                <h2>报名收据 / REGISTRATION RECEIPT</h2>
+            </div>
+            <hr>
+            <div class="receipt-section">
+                <p><strong>报名编号：</strong><span id="r_receiptId"></span></p>
+                <p><strong>联络人：</strong><span id="r_name"></span></p>
+                <p><strong>电话：</strong><span id="r_phone"></span></p>
+                <p><strong>电邮：</strong><span id="r_email"></span></p>
+            </div>
+            <hr>
+            <div class="receipt-section">
+                <h3>功德主名单</h3>
+                <div id="r_breakdown"></div>
+            </div>
+            <hr>
+            <div class="receipt-total">
+                <h3>总金额：<span id="r_total"></span></h3>
+            </div>
+            <hr>
+            <div class="receipt-footer">
+                <p>灵鹫山马来西亚佛学会</p>
+                <p>感恩您的供花果功德 🙏</p>
+                <p id="r_date"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── CONFIG ──────────────────────────────────────────────
+        const PRICE_PER_PERSON = 50;   // RM per name per year
+        const MAX_NAMES = 10;
+        // Paste the Web App URL of the NEW Apps Script deployment here:
+        const API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzR22tOK7_tGgAEc6zdpWICCdAkDn0nRgwUl8pSwvaFAJ5BuYWa8G83nH4m2KkVrbBe/exec';
+
+        let currentReceiptData = null;
+        let pendingSubmitData = null;
+        let nameCount = 1;
+
+        const strictChineseRegex = /^[\u4E00-\u9FFF\u3400-\u4DBF]+$/u;
+        const phoneRegex = /^\+?\d{10,12}$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        // Format: 04/12/2026 14:31:27
+        const fmtDateTime = (d = new Date()) => {
+            const p = (n) => String(n).padStart(2, '0');
+            return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+        };
+        const money = (n) => 'RM ' + n.toFixed(2);
+        const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function printOfficialReceipt(data) {
+            document.getElementById("r_receiptId").innerText = data.receiptId;
+            document.getElementById("r_name").innerText = data.name;
+            document.getElementById("r_phone").innerText = data.phone;
+            document.getElementById("r_email").innerText = data.email;
+            document.getElementById("r_total").innerText = data.totalAmount;
+            document.getElementById("r_date").innerText = fmtDateTime();
+            document.getElementById("r_breakdown").innerHTML = data.sponsorNames
+                .map((n, i) => `<p>${i + 1}. ${esc(n)} — 供花果 RM${PRICE_PER_PERSON}</p>`).join('');
+            document.getElementById("printReceipt").style.display = "block";
+            try { window.print(); } finally { document.getElementById("printReceipt").style.display = "none"; }
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('show');
+            const b = document.getElementById('submitButton');
+            b.disabled = false;
+            b.textContent = '提交 (Submit)';
+        }
+
+        function closeModalAndReset() {
+            document.getElementById('successModal').classList.remove('show');
+            document.getElementById('donationForm').reset();
+            nameCount = 1;
+            document.getElementById('messageArea').classList.add('hidden');
+            window.renderForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function proceedSubmit() {
+            document.getElementById('confirmModal').classList.remove('show');
+            const overlay = document.getElementById('loadingOverlay');
+            const submitButton = document.getElementById('submitButton');
+            submitButton.disabled = true;
+            submitButton.textContent = '提交中... (Submitting...)';
+            overlay.classList.add('show');          // block the page while submitting
+            try {
+                await sendDataToBackend(pendingSubmitData);
+            } finally {
+                overlay.classList.remove('show');   // success modal or error message takes over
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const totalAmountSpan = document.getElementById('totalAmount');
+            const totalBreakdownDiv = document.getElementById('totalBreakdown');
+            const donationForm = document.getElementById('donationForm');
+            const messageArea = document.getElementById('messageArea');
+            const receiptInput = document.getElementById('receipt');
+            const receiptErrorDiv = document.getElementById('receiptError');
+            const submitButton = document.getElementById('submitButton');
+            const container = document.getElementById('sponsorInputsContainer');
+            const qtyDisplay = document.getElementById('qtyDisplay');
+            const qtyMinus = document.getElementById('qtyMinus');
+            const qtyPlus = document.getElementById('qtyPlus');
+            const maxWarning = document.getElementById('maxWarning');
+
+            const contactInputs = {
+                name: { element: document.getElementById('name'), errorDiv: document.getElementById('nameError') },
+                phone: { element: document.getElementById('phone'), errorDiv: document.getElementById('phoneError') },
+                email: { element: document.getElementById('email'), errorDiv: document.getElementById('emailError') }
+            };
+
+            window.formatPhoneNumber = function (input) {
+                let value = input.value.replace(/[\s\-]/g, '').replace(/[^\d+]/g, '');
+                if (value.startsWith('+')) value = '+' + value.slice(1).replace(/\D/g, '').slice(0, 12);
+                else value = value.slice(0, 11);
+                input.value = value;
+                validateInput(input, contactInputs.phone.errorDiv, 'phone');
+                checkFormValidity();
+            };
+
+            const validateInput = (el, errorDiv, type) => {
+                const value = el.value.trim();
+                let isValid = true, msg = '';
+
+                if (el.hasAttribute('required') && value === '' && el.type !== 'file') {
+                    isValid = false; msg = '此项为必填。(This field is required.)';
+                } else if (value !== '' || el.type === 'file') {
+                    switch (type) {
+                        case 'chineseName': {
+                            const cleaned = value.replace(/[^\u4E00-\u9FFF\u3400-\u4DBF]/gu, '');
+                            if (value !== cleaned) el.value = cleaned;
+                            if (cleaned && !strictChineseRegex.test(cleaned)) {
+                                isValid = false;
+                                msg = '请输入纯中文姓名，不能包含标点符号、英文或其他非中文字符。(Chinese characters only.)';
+                            }
+                            break;
+                        }
+                        case 'phone':
+                            if (!phoneRegex.test(value)) {
+                                isValid = false;
+                                msg = '请输入有效的电话号码 (例如: 0123456789 或 +60123456789)。(Please enter a valid phone number.)';
+                            }
+                            break;
+                        case 'email':
+                            if (!emailRegex.test(value)) {
+                                isValid = false; msg = '请输入有效的电邮地址。(Please enter a valid email address.)';
+                            }
+                            break;
+                        case 'receipt': {
+                            const file = el.files[0];
+                            if (!file) { isValid = false; msg = '请上传付款凭证。(Please upload payment receipt.)'; }
+                            else if (!['image/jpeg', 'image/png', 'image/gif', 'application/pdf'].includes(file.type)) {
+                                isValid = false; msg = '仅支持 JPG, PNG, GIF, PDF 文件。(Only JPG, PNG, GIF, PDF files are supported.)';
+                            } else if (file.size > 5 * 1024 * 1024) {
+                                isValid = false; msg = '文件大小不能超过 5MB。(File size cannot exceed 5MB.)';
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                if (!isValid) {
+                    el.classList.add('border-red-500', 'invalid-field');
+                    errorDiv.textContent = msg;
+                    errorDiv.classList.remove('hidden');
+                } else {
+                    el.classList.remove('border-red-500', 'invalid-field');
+                    errorDiv.classList.add('hidden');
+                    errorDiv.textContent = '';
+                }
+                return isValid;
+            };
+
+            // Attach Chinese-only handling (IME-safe) to a text input
+            const bindChineseInput = (input, errorDiv) => {
+                let composing = false;
+                input.addEventListener('compositionstart', () => { composing = true; });
+                input.addEventListener('compositionend', () => {
+                    composing = false;
+                    validateInput(input, errorDiv, 'chineseName'); checkFormValidity();
+                });
+                input.addEventListener('input', () => {
+                    if (composing) return;
+                    validateInput(input, errorDiv, 'chineseName'); checkFormValidity();
+                });
+                input.addEventListener('blur', () => { validateInput(input, errorDiv, 'chineseName'); checkFormValidity(); });
+            };
+
+            // Keep typed names when the number of fields changes
+            const syncNameInputs = () => {
+                const existing = Array.from(container.querySelectorAll('input')).map(i => i.value);
+                container.innerHTML = '';
+                for (let i = 1; i <= nameCount; i++) {
+                    const id = `sponsor${String(i).padStart(2, '0')}`;
+                    const group = document.createElement('div');
+
+                    const label = document.createElement('label');
+                    label.htmlFor = id;
+                    label.className = 'block text-sm font-medium text-gray-700 required';
+                    label.textContent = `功德主${String(i).padStart(2, '0')} - 中文姓名`;
+
+                    const input = document.createElement('input');
+                    input.type = 'text'; input.id = id; input.name = id;
+                    input.required = true; input.autocomplete = 'off';
+                    input.value = existing[i - 1] || '';
+                    input.className = 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm';
+
+                    const errorDiv = document.createElement('div');
+                    errorDiv.id = `${id}Error`;
+                    errorDiv.className = 'error-message hidden';
+
+                    bindChineseInput(input, errorDiv);
+                    group.append(label, input, errorDiv);
+                    container.appendChild(group);
+                }
+            };
+
+            window.renderForm = function () {
+                qtyDisplay.textContent = nameCount;
+                qtyMinus.disabled = nameCount <= 1;
+                qtyPlus.disabled = nameCount >= MAX_NAMES;
+                maxWarning.classList.toggle('show', nameCount >= MAX_NAMES);
+                syncNameInputs();
+                const total = nameCount * PRICE_PER_PERSON;
+                totalAmountSpan.textContent = money(total);
+                totalBreakdownDiv.innerHTML = `<p>供花果 × ${nameCount} 位 × RM${PRICE_PER_PERSON} = ${money(total)}</p>`;
+                checkFormValidity();
+            };
+
+            // Validity check. Quiet by default: untouched/empty fields are not flagged red.
+            // Pass loud=true (on submit) to flag every problem field.
+            window.checkFormValidity = function (loud) {
+                let valid = true;
+                const check = (el, err, type) => {
+                    if (!loud) {
+                        const filled = type === 'receipt' ? !!el.files[0] : el.value.trim() !== '';
+                        if (!filled) { valid = false; return; }
+                    }
+                    if (!validateInput(el, err, type)) valid = false;
+                };
+                check(contactInputs.name.element, contactInputs.name.errorDiv, 'chineseName');
+                check(contactInputs.phone.element, contactInputs.phone.errorDiv, 'phone');
+                check(contactInputs.email.element, contactInputs.email.errorDiv, 'email');
+                check(receiptInput, receiptErrorDiv, 'receipt');
+                container.querySelectorAll('input[type="text"]').forEach(input => {
+                    check(input, document.getElementById(input.id + 'Error'), 'chineseName');
+                });
+                submitButton.disabled = !valid;
+            };
+
+            qtyMinus.addEventListener('click', () => { if (nameCount > 1) { nameCount--; renderForm(); } });
+            qtyPlus.addEventListener('click', () => { if (nameCount < MAX_NAMES) { nameCount++; renderForm(); } });
+
+            bindChineseInput(contactInputs.name.element, contactInputs.name.errorDiv);
+            contactInputs.email.element.addEventListener('input', () => {
+                validateInput(contactInputs.email.element, contactInputs.email.errorDiv, 'email'); checkFormValidity();
+            });
+            receiptInput.addEventListener('change', () => {
+                validateInput(receiptInput, receiptErrorDiv, 'receipt'); checkFormValidity();
+            });
+
+            renderForm();
+
+            // Submit → confirm modal
+            donationForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                checkFormValidity(true);
+                if (submitButton.disabled) {
+                    const firstError = donationForm.querySelector('.invalid-field');
+                    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    messageArea.className = 'mt-4 p-3 rounded-md text-sm text-center bg-yellow-100 text-yellow-800';
+                    messageArea.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i> 请填写所有必填项并修正错误。';
+                    return;
+                }
+
+                const sponsorNames = Array.from(container.querySelectorAll('input[type="text"]')).map(i => i.value.trim());
+                const total = sponsorNames.length * PRICE_PER_PERSON;
+
+                const data = {
+                    name: contactInputs.name.element.value.trim(),
+                    phone: contactInputs.phone.element.value.trim(),
+                    email: contactInputs.email.element.value.trim(),
+                    sponsor_names: sponsorNames,
+                    quantity: sponsorNames.length,
+                    total_amount: money(total)
+                };
+
+                document.getElementById('confirmDetails').innerHTML = `
+                    <div style="margin-bottom:0.75rem;">
+                        <p style="font-size:0.75rem;color:#6b7280;margin:0 0 2px 0;">联络人</p>
+                        <p style="font-weight:600;color:#1f2937;margin:0;">${esc(data.name)} &nbsp;|&nbsp; ${esc(data.phone)}</p>
+                        <p style="font-size:0.8rem;color:#6b7280;margin:0;">${esc(data.email)}</p>
+                    </div>
+                    <div style="border-top:1px solid #fed7aa;padding-top:0.75rem;margin-bottom:0.75rem;">
+                        <p style="font-size:0.75rem;color:#6b7280;margin:0 0 4px 0;">功德主姓名（${sponsorNames.length} 位）</p>
+                        ${sponsorNames.map((n, i) => `<p style="margin:2px 0;font-size:0.875rem;color:#374151;">${i + 1}. ${esc(n)} — 供花果 RM${PRICE_PER_PERSON}</p>`).join('')}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:#fff7ed;padding:0.5rem 0.75rem;border-radius:0.5rem;">
+                        <span style="font-weight:600;color:#374151;">总计金额</span>
+                        <span style="font-size:1.2rem;font-weight:700;color:#ea580c;">${data.total_amount}</span>
+                    </div>`;
+
+                submitButton.disabled = true;
+                submitButton.textContent = '请确认...';
+
+                const file = receiptInput.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    // strip the "data:...;base64," prefix — backend expects raw base64
+                    data.receipt_data = String(e.target.result).split(',')[1] || '';
+                    data.receipt_filename = file.name;
+                    data.receipt_filetype = file.type;
+                    pendingSubmitData = data;
+                    document.getElementById('confirmModal').classList.add('show');
+                };
+                reader.onerror = () => {
+                    messageArea.className = 'mt-4 p-3 rounded-md text-sm text-center bg-red-100 text-red-800';
+                    messageArea.innerHTML = '<i class="fas fa-times-circle mr-2"></i> 读取收据文件失败。';
+                    submitButton.disabled = false;
+                    submitButton.textContent = '提交 (Submit)';
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('confirmModal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('confirmModal')) closeConfirm();
+            });
+        });
+
+        async function sendDataToBackend(data) {
+            const url = API_ENDPOINT + '?cacheBuster=' + Date.now();
+            const submitButton = document.getElementById('submitButton');
+            const messageArea = document.getElementById('messageArea');
+            try {
+                const response = await fetch(url, { method: 'POST', headers: {}, body: JSON.stringify(data) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Network response was not ok');
+
+                if (result.status === 'success') {
+                    messageArea.classList.add('hidden');
+                    const total = result.total_amount || data.total_amount;
+
+                    document.getElementById('modalReceiptId').innerText = result.receiptId || '-';
+                    document.getElementById('modalAmount').innerText = total;
+                    document.getElementById('modalDateTime').innerText = fmtDateTime();
+                    document.getElementById('modalBreakdown').innerHTML = data.sponsor_names.map((n, i) =>
+                        `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f3f4f6;">
+                            <span style="color:#374151;">功德主${i + 1}: ${esc(n)}</span>
+                            <span style="font-weight:600;color:#ea580c;">RM${PRICE_PER_PERSON}</span>
+                        </div>`).join('');
+
+                    currentReceiptData = {
+                        receiptId: result.receiptId || '-',
+                        name: data.name, phone: data.phone, email: data.email,
+                        totalAmount: total, sponsorNames: data.sponsor_names
+                    };
+
+                    document.getElementById('successModal').classList.add('show');
+                    submitButton.disabled = false;
+                    submitButton.textContent = '提交 (Submit)';
+                    return;
+                }
+                throw new Error(result.message || '提交失败');
+            } catch (error) {
+                console.error("Error submitting form:", error);
+                messageArea.className = 'mt-4 p-3 rounded-md text-sm text-center bg-red-100 text-red-800';
+                messageArea.classList.remove('hidden');
+                messageArea.textContent = '提交失败：' + (error.message || '网络错误');
+                submitButton.disabled = false;
+                submitButton.textContent = '提交 (Submit)';
+            }
+        }
+
+        // ── DEADLINE CHECK ON PAGE LOAD ──
+        (async function checkDeadline() {
+            try {
+                const res = await fetch(API_ENDPOINT);
+                const data = await res.json();
+                if (data.closed) showDeadlineBanner();
+            } catch (e) {
+                console.warn('Deadline check failed, allowing form to proceed.');
+            }
+        })();
+
+        function showDeadlineBanner() {
+            document.body.innerHTML = `
+        <div style="min-height:100vh;background:linear-gradient(135deg,#fff9ef 0%,#fff2e0 100%);display:flex;align-items:center;justify-content:center;padding:2rem;font-family:'Noto Sans SC',sans-serif;width:100%;">
+            <div style="background:white;border-radius:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,0.1);max-width:500px;width:100%;overflow:hidden;text-align:center;">
+                <div style="background:#7a1a1a;padding:2rem 2rem 1.5rem;">
+                    <p style="margin:0 0 4px 0;color:#ffffff;font-size:1.2rem;font-weight:700;letter-spacing:3px;">靈鷲山佛教教團</p>
+                    <p style="margin:0;color:#f5d5a0;font-size:0.75rem;letter-spacing:2px;">Ling Jiou Mountain Buddhist Society</p>
+                </div>
+                <div style="padding:2.5rem 2rem 1rem;">
+                    <div style="font-size:3.5rem;margin-bottom:1rem;">🙏</div>
+                    <h1 style="font-size:1.5rem;font-weight:700;color:#7a1a1a;margin:0 0 0.5rem 0;">供花果功德报名已截止</h1>
+                    <p style="font-size:0.95rem;color:#9a6a20;font-weight:600;margin:0 0 1.5rem 0;">Registration Closed</p>
+                    <div style="background:#fdf8f0;border:1px solid #f5d5a0;border-radius:1rem;padding:1.25rem;margin-bottom:1.5rem;">
+                        <p style="margin:0 0 0.5rem 0;color:#5a3e1b;font-size:0.9rem;line-height:1.8;">
+                            2027 吉隆坡佛堂【供花果功德】报名<br>已于 <strong style="color:#7a1a1a;">31/1/2027</strong> 正式截止。
+                        </p>
+                        <p style="margin:0;color:#9a6a20;font-size:0.8rem;line-height:1.6;">
+                            感恩您的护持与善心，功德无量。<br>Thank you for your kind support. 💐🍎
+                        </p>
+                    </div>
+                    <p style="font-size:0.8rem;color:#aaa;margin:0 0 0.5rem 0;">如有疑问，请联系 / For enquiries:</p>
+                    <p style="font-size:0.9rem;color:#7a1a1a;font-weight:600;margin:0;">📱 016-2768093</p>
+                </div>
+                <div style="background:#fdf8f0;border-top:1px solid #f0e0c0;padding:1rem;">
+                    <p style="margin:0;font-size:0.75rem;color:#bbb;">灵鹫山马来西亚佛学会 · 11, Jalan PJU 8/5F, 47820 PJ, Selangor</p>
+                </div>
+            </div>
+        </div>`;
+        }
+    </script>
+</body>
+
+</html>
