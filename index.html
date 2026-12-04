@@ -453,7 +453,7 @@
                         <p class="break-words">户口名称：<span class="font-medium">Persatuan Penganut Agama Buddha Ling Jiou
                                 San Malaysia</span></p>
                     </div>
-                    <div class="mt-3 text-xs text-gray-500 bg-amber-50 p-2 rounded">※ 请转账后保留单据，并于此表单上传汇款凭证。</div>
+                    <div class="mt-3 text-base text-gray-500 bg-amber-50 p-3 rounded">※ 请转账后保留单据，并于此表单上传汇款凭证。</div>
                 </div>
             </div>
 
@@ -469,6 +469,14 @@
                     <label for="receipt" class="block text-sm font-medium text-gray-700 required">请上传您的汇款单子</label>
                     <input type="file" id="receipt" name="receipt" accept="image/*,application/pdf" required
                         class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100">
+                    <div
+                        class="mt-2 flex items-start gap-2 text-sm text-gray-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                        <i class="fas fa-paperclip text-primary-500 mt-1"></i>
+                        <span>
+                            支持 JPG / PNG / GIF / PDF，最大 <strong id="receiptMaxLabel">5</strong>MB
+                            <span class="block text-xs text-gray-500">图片将自动转为 PDF 存档</span>
+                        </span>
+                    </div>
                     <div id="receiptError" class="error-message hidden"></div>
                 </div>
             </div>
@@ -524,6 +532,7 @@
         // ── CONFIG ──────────────────────────────────────────────
         const PRICE_PER_PERSON = 50;   // RM per name per year
         const MAX_NAMES = 10;
+        const MAX_RECEIPT_MB = 5;      // change here only: hint, check and error message all follow
         // Paste the Web App URL of the NEW Apps Script deployment here:
         const API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzR22tOK7_tGgAEc6zdpWICCdAkDn0nRgwUl8pSwvaFAJ5BuYWa8G83nH4m2KkVrbBe/exec';
 
@@ -647,8 +656,9 @@
                             if (!file) { isValid = false; msg = '请上传付款凭证。(Please upload payment receipt.)'; }
                             else if (!['image/jpeg', 'image/png', 'image/gif', 'application/pdf'].includes(file.type)) {
                                 isValid = false; msg = '仅支持 JPG, PNG, GIF, PDF 文件。(Only JPG, PNG, GIF, PDF files are supported.)';
-                            } else if (file.size > 5 * 1024 * 1024) {
-                                isValid = false; msg = '文件大小不能超过 5MB。(File size cannot exceed 5MB.)';
+                            } else if (file.size > MAX_RECEIPT_MB * 1024 * 1024) {
+                                isValid = false;
+                                msg = `文件大小不能超过 ${MAX_RECEIPT_MB}MB。(File size cannot exceed ${MAX_RECEIPT_MB}MB.)`;
                             }
                             break;
                         }
@@ -755,6 +765,7 @@
                 validateInput(receiptInput, receiptErrorDiv, 'receipt'); checkFormValidity();
             });
 
+            document.getElementById('receiptMaxLabel').textContent = MAX_RECEIPT_MB;
             renderForm();
 
             // Submit → confirm modal
