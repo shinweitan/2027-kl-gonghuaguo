@@ -542,7 +542,30 @@
 
         const strictChineseRegex = /^[\u4E00-\u9FFF\u3400-\u4DBF]+$/u;
         const phoneRegex = /^\+?\d{10,12}$/;
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+        // Common typos → suggested domain
+        const EMAIL_TYPO_FIXES = {
+            'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com',
+            'gmail.co': 'gmail.com', 'gnail.com': 'gmail.com', 'gmali.com': 'gmail.com', 'gmaill.com': 'gmail.com',
+            'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotnail.com': 'hotmail.com',
+            'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yhoo.com': 'yahoo.com',
+            'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com'
+        };
+        // Throw-away / obviously fake domains
+        const BLOCKED_EMAIL_DOMAINS = [
+            'mailinator.com', 'guerrillamail.com', 'guerrillamail.net', '10minutemail.com', 'tempmail.com', 'temp-mail.org',
+            'yopmail.com', 'trashmail.com', 'sharklasers.com', 'getnada.com', 'maildrop.cc', 'dispostable.com',
+            'throwawaymail.com', 'fakeinbox.com', 'example.com', 'example.org', 'test.com', 'email.com', 'abc.com'
+        ];
+        // Returns an error message, or '' if the address looks fine
+        const emailProblem = (v) => {
+            v = v.trim().toLowerCase();
+            if (!emailRegex.test(v)) return '请输入有效的电邮地址。(Please enter a valid email address.)';
+            const domain = v.split('@')[1];
+            if (EMAIL_TYPO_FIXES[domain]) return `电邮域名似乎有误，您是否想输入 @${EMAIL_TYPO_FIXES[domain]} ？(Did you mean @${EMAIL_TYPO_FIXES[domain]}?)`;
+            if (BLOCKED_EMAIL_DOMAINS.includes(domain)) return '请使用您本人的真实电邮，不接受临时或测试电邮。(Please use your real email; temporary/test emails are not accepted.)';
+            return '';
+        };
         // Format: 04/12/2026 14:31:27
         const fmtDateTime = (d = new Date()) => {
             const p = (n) => String(n).padStart(2, '0');
@@ -614,6 +637,27 @@
                 email: { element: document.getElementById('email'), errorDiv: document.getElementById('emailError') }
             };
 
+            // Result of the server's domain check for the address currently typed
+            let emailServerCheck = { value: '', ok: true, message: '' };
+
+            // Asks Code.gs whether the email's domain can receive mail (runs when leaving the email box).
+            // If the check can't be done (offline etc.) we stay silent — the server checks again on submit.
+            const checkEmailOnServer = async () => {
+                const el = contactInputs.email.element;
+                const v = el.value.trim().toLowerCase();
+                if (!v || emailProblem(v)) return;
+                try {
+                    const res = await fetch(API_ENDPOINT + '?checkEmail=' + encodeURIComponent(v));
+                    const r = await res.json();
+                    if (el.value.trim().toLowerCase() !== v) return;   // changed while waiting
+                    emailServerCheck = { value: v, ok: r.ok !== false, message: r.message || '' };
+                    validateInput(el, contactInputs.email.errorDiv, 'email');
+                    checkFormValidity();
+                } catch (err) {
+                    console.warn('Email server check skipped:', err.message);
+                }
+            };
+
             window.formatPhoneNumber = function (input) {
                 let value = input.value.replace(/[\s\-]/g, '').replace(/[^\d+]/g, '');
                 if (value.startsWith('+')) value = '+' + value.slice(1).replace(/\D/g, '').slice(0, 12);
@@ -646,11 +690,14 @@
                                 msg = '请输入有效的电话号码 (例如: 0123456789 或 +60123456789)。(Please enter a valid phone number.)';
                             }
                             break;
-                        case 'email':
-                            if (!emailRegex.test(value)) {
-                                isValid = false; msg = '请输入有效的电邮地址。(Please enter a valid email address.)';
+                        case 'email': {
+                            const problem = emailProblem(value);
+                            if (problem) { isValid = false; msg = problem; }
+                            else if (emailServerCheck.value === value.toLowerCase() && !emailServerCheck.ok) {
+                                isValid = false; msg = emailServerCheck.message;
                             }
                             break;
+                        }
                         case 'receipt': {
                             const file = el.files[0];
                             if (!file) { isValid = false; msg = '请上传付款凭证。(Please upload payment receipt.)'; }
@@ -759,8 +806,10 @@
 
             bindChineseInput(contactInputs.name.element, contactInputs.name.errorDiv);
             contactInputs.email.element.addEventListener('input', () => {
-                validateInput(contactInputs.email.element, contactInputs.email.errorDiv, 'email'); checkFormValidity();
+                validateInput(contactInputs.email.element, contactInputs.email.errorDiv, 'email');
+                checkFormValidity();
             });
+            contactInputs.email.element.addEventListener('blur', checkEmailOnServer);
             receiptInput.addEventListener('change', () => {
                 validateInput(receiptInput, receiptErrorDiv, 'receipt'); checkFormValidity();
             });
@@ -786,7 +835,7 @@
                 const data = {
                     name: contactInputs.name.element.value.trim(),
                     phone: contactInputs.phone.element.value.trim(),
-                    email: contactInputs.email.element.value.trim(),
+                    email: contactInputs.email.element.value.trim().toLowerCase(),
                     sponsor_names: sponsorNames,
                     quantity: sponsorNames.length,
                     total_amount: money(total)
